@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html>
+<h1 id="title">🎀 Kaavya's Basket 🎀</h1>
+
+<div id="startScreen">
+  <h2>Sarthak, are you ready to play? 😄</h2>
+  <button onclick="startGame()">Start Game</button>
+</div>
+
+<h3 id="scoreBoard" style="display:none;">
+  Score: <span id="score">0</span>
+</h3>
+  <div id="game" style="display:none;">
+    <div class="cloud"></div>
+<div class="cloud"></div>
+<div class="cloud"></div>
+  <div id="basket">🧺</div>
+</div>
+<div id="gameOverScreen" style="display:none;">
+  <h2>💀 Game Over!</h2>
+  <button onclick="restartGame()">Restart</button>
+</div>
+<h3 id="missedBoard" style="display:none;">
+  Missed: <span id="missed">0</span> / 5
+</h3>
+  </html>
+<style>
+body { text-align: center; }
+
+#game {
+  position: relative;
+  width: 300px;
+  height: 400px;
+  border: 2px solid black;
+  margin: auto;
+  overflow: hidden;
+}
+
+.cupcake {
+  position: absolute;
+  top: 0;
+  width: 30px;
+}
+#basket {
+  position: absolute;
+  bottom: 10px;
+  font-size: 40px;
+  left: 120px;
+  transition: left 0.1s;
+}
+
+
+  
+}
+}#title {
+  font-family: Comic Sans MS, cursive;
+  color: hotpink;
+}#startScreen {
+  text-align: center;
+  margin-top: 20px;
+}
+
+button {
+  padding: 10px 20px;
+  font-size: 16px;
+  background: pink;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: hotpink;
+}
+#game {
+  position: relative;
+  width: 300px;
+  height: 400px;
+  border: 2px solid black;
+  margin: auto;
+  overflow: hidden;
+
+  background: linear-gradient(to bottom, lightblue, white);
+}
+.cloud {
+  position: absolute;
+  top: 20px;
+  font-size: 30px;
+  animation: moveClouds 10s linear infinite;
+}
+
+.cloud:nth-child(1) {
+  left: -50px;
+  animation-duration: 12s;
+}
+
+.cloud:nth-child(2) {
+  top: 60px;
+  left: -100px;
+  animation-duration: 18s;
+}
+
+.cloud:nth-child(3) {
+  top: 100px;
+  left: -150px;
+  animation-duration: 15s;
+}
+
+@keyframes moveClouds {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(400px);
+  }
+}
+.cloud::before {
+  content: "☁️";
+}
+#gameOverScreen {
+  text-align: center;
+  margin-top: 20px;
+}
+
+#gameOverScreen button {
+  padding: 10px 20px;
+  font-size: 16px;
+  background: pink;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+#missedBoard {
+  color: red;
+}
+  </style>
+<script>
+const missedDisplay = document.getElementById("missed");
+const missedBoard = document.getElementById("missedBoard");
+const game = document.getElementById("game");
+const basket = document.getElementById("basket");
+const scoreDisplay = document.getElementById("score");
+const scoreBoard = document.getElementById("scoreBoard");
+const startScreen = document.getElementById("startScreen");
+const gameOverScreen = document.getElementById("gameOverScreen");
+
+let score = 0;
+let missed = 0;
+let gameRunning = false;
+let gameInterval;
+// 🎮 Start Game
+missedBoard.style.display = "block";
+missedDisplay.innerText = 0;
+function startGame() {
+  startScreen.style.display = "none";
+  game.style.display = "block";
+  scoreBoard.style.display = "block";
+  gameOverScreen.style.display = "none";
+
+  score = 0;
+  missed = 0;
+  scoreDisplay.innerText = score;
+gameRunning = true;
+
+  gameInterval = setInterval(createCupcake, 1000);
+}
+
+// 🔁 Restart Game
+function restartGame() {
+  game.innerHTML = '<div id="basket">🧺</div>'; // reset basket
+  startGame();
+}
+// 🧺 Move basket
+document.addEventListener("mousemove", (e) => {
+  if (gameRunning) {
+    let gameRect = game.getBoundingClientRect();
+    let x = e.clientX - gameRect.left;
+
+    if (x < 0) x = 0;
+    if (x > 240) x = 240;
+
+    basket.style.left = x + "px";
+  }
+});
+// 🧁 Create cupcakes
+function createCupcake() {
+  let cupcake = document.createElement("div");
+  cupcake.classList.add("cupcake");
+
+  let types = [
+    { emoji: "🧁", points: 1 },
+    { emoji: "🍫", points: 2 },
+    { emoji: "🍓", points: 3 }
+  ];
+let randomType = types[Math.floor(Math.random() * types.length)];
+
+  cupcake.innerHTML = randomType.emoji;
+  cupcake.dataset.points = randomType.points;
+
+  cupcake.style.left = Math.random() * 270 + "px";
+  game.appendChild(cupcake);
+
+  let fall = setInterval(() => {
+    cupcake.style.top = (cupcake.offsetTop + 5) + "px";
+      // 🎯 Catch
+    if (
+      cupcake.offsetTop > 350 &&
+      cupcake.offsetLeft > basket.offsetLeft &&
+      cupcake.offsetLeft < basket.offsetLeft + basket.offsetWidth
+    ) {
+      score += parseInt(cupcake.dataset.points);
+      scoreDisplay.innerText = score;
+
+      cupcake.remove();
+                           // ❌ Miss
+    if (cupcake.offsetTop > 380) {
+      missed++;
+missedDisplay.innerText = missed;
+      cupcake.remove();
+      clearInterval(fall);
+
+      // 💀 Game Over condition
+      if (missed >= 5) {
+        endGame();
+         }
+    }
+
+  }, 50);
+}
+
+// 💀 End Game
+function endGame() {
+  gameRunning = false;
+  clearInterval(gameInterval);
+         gameOverScreen.style.display = "block";
+}
+  </script>
